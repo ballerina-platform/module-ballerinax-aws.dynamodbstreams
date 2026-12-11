@@ -19,7 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - The package now bundles `commons-codec` 1.17.1, which the Apache HTTP client of the credential provider needs for
   proxy basic authentication, so it is now a `java21` platform package (it was platform-independent).
 
-## [2.0.0] - 2026-08-31
+## [2.0.0] - 2026-08-07
 
 This release revamps the connector's authentication and region configuration to use the shared
 [`ballerinax/aws`](https://github.com/ballerina-platform/module-ballerinax-aws) package, so that all AWS
