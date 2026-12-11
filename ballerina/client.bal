@@ -53,7 +53,9 @@ public isolated client class Client {
             self.host = aws:resolveEndpointHost(SERVICE_NAME, config.region);
             baseURL = aws:resolveEndpoint(SERVICE_NAME, config.region);
         }
-        self.credentialProvider = check new (config.auth, toAwsClientConfig(config));
+        self.credentialProvider = usesClientSettings(config.auth)
+            ? check new (config.auth, toAwsClientConfig(config))
+            : check new (config.auth);
         self.streamClient = check new (baseURL, httpClientConfig);
     }
 
