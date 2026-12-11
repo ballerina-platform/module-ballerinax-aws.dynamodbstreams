@@ -24,7 +24,7 @@ import ballerinax/aws.auth;
 @display {label: "Amazon DynamoDB Streams", iconPath: "icon.png"}
 public isolated client class Client {
     private final http:Client streamClient;
-    private final auth:CredentialProvider credentialProvider;
+    final auth:CredentialProvider credentialProvider;
     private final aws:Region|string region;
     private final string host;
 
@@ -53,8 +53,12 @@ public isolated client class Client {
             self.host = aws:resolveEndpointHost(SERVICE_NAME, config.region);
             baseURL = aws:resolveEndpoint(SERVICE_NAME, config.region);
         }
-        self.credentialProvider = check new (config.auth);
+        // The HTTP client is created first: a credential provider created before a failing HTTP client would be left
+        // open, with its refresh threads and connections
         self.streamClient = check new (baseURL, httpClientConfig);
+        self.credentialProvider = usesClientSettings(config.auth)
+            ? check new (config.auth, toAwsClientConfig(config))
+            : check new (config.auth);
     }
 
     # Returns the stream ARNs associated with the current account and endpoint. If `tableName` is given, only the
