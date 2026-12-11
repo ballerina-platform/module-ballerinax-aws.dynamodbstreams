@@ -53,10 +53,12 @@ public isolated client class Client {
             self.host = aws:resolveEndpointHost(SERVICE_NAME, config.region);
             baseURL = aws:resolveEndpoint(SERVICE_NAME, config.region);
         }
+        // The HTTP client is created first: a credential provider created before a failing HTTP client would be left
+        // open, with its refresh threads and connections
+        self.streamClient = check new (baseURL, httpClientConfig);
         self.credentialProvider = usesClientSettings(config.auth)
             ? check new (config.auth, toAwsClientConfig(config))
             : check new (config.auth);
-        self.streamClient = check new (baseURL, httpClientConfig);
     }
 
     # Returns the stream ARNs associated with the current account and endpoint. If `tableName` is given, only the
